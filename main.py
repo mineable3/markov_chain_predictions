@@ -31,7 +31,6 @@ if __name__ == "__main__":
 
     for i, word in enumerate(data):
         # The last word of the data gets an EOF identifier
-
         if i >= len(data) - 1:
             frequency_table[word]["EOF"] = 1
             totals[word] += 1
@@ -40,9 +39,8 @@ if __name__ == "__main__":
         # Ensures a dictionary exists for each word we see
         if word not in frequency_table:
             frequency_table[word] = dict()
-            totals[word] = 1
-        else:
-            totals[word] += 1
+            totals[word] = 0
+
 
         next_word = data[i+1]
 
@@ -52,6 +50,8 @@ if __name__ == "__main__":
         else:
             # The next word is new
             frequency_table[word][next_word] = 1
+
+        totals[word] += 1
 
     print("Creating frequency table: **DONE**")
 
@@ -84,7 +84,7 @@ if __name__ == "__main__":
 
         # EOF identifier gets turned into a random word
         if next_word == "EOF":
-            next_word = all_words[int(rng.random() * all_words.size)]
+            next_word = all_words[0]
 
         if next_word in string.punctuation and len(output):
             output.pop()
