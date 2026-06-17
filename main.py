@@ -3,6 +3,8 @@ import random
 import numpy as np
 import pandas as pd
 
+#rng = np.random.default_rng(3456)
+rng = np.random.default_rng()
 # python main.py > output.txt
 # sed -i -e 's/},/},\n/g' output.txt
 
@@ -16,8 +18,7 @@ if __name__ == "__main__":
 
         # Surround all punctuation with spaces so it becomes its own word
         for char in string.punctuation:
-            data = raw_text.split(char)
-            raw_text = f' {char} '.join(data)
+            raw_text = raw_text.replace(char, f" {char} ")
 
         data = raw_text.split()
 
@@ -30,6 +31,7 @@ if __name__ == "__main__":
 
     for i, word in enumerate(data):
         # The last word of the data gets an EOF identifier
+
         if i >= len(data) - 1:
             frequency_table[word]["EOF"] = 1
             totals[word] += 1
@@ -57,7 +59,7 @@ if __name__ == "__main__":
 
     for word, tallies in frequency_table.items():
         for next_word, count in tallies.items():
-            frequency_table[word][next_word] = round(count / totals[word], 8)
+            frequency_table[word][next_word] = count / totals[word]
 
     probabilities = frequency_table
 
@@ -67,32 +69,29 @@ if __name__ == "__main__":
 
     print('='*20, "START OF GENERATED TEXT", '='*20)
 
-    all_words = list(probabilities.keys())
-    word = all_words[int(random.random() * len(all_words))]
+    output = list()
+    all_words = np.array(list(probabilities.keys()))
+    word = all_words[int(rng.random() * all_words.size)]
 
     for _ in range(200):
-        val = random.random()
+        val = rng.random()
         running_total = 0
         i = 0
+        possible_next_words = np.array(list(probabilities[word].keys()))
+        next_word_probabilities = np.array(list(probabilities[word].values()))
 
-        # If the random value is less than the threshold
-        # for a word, keep that word.
-        while val > running_total:
-            next_word = list(probabilities[word])[i]
-
-            running_total += list(probabilities[word].values())[i]
-            i += 1
+        next_word = rng.choice(possible_next_words, p=next_word_probabilities)
 
         # EOF identifier gets turned into a random word
         if next_word == "EOF":
-            next_word = all_words[int(random.random() * len(all_words))]
+            next_word = all_words[int(rng.random() * all_words.size)]
 
-        if next_word in string.punctuation:
-            print('\b' + next_word, end=' ')
-        else:
-            print(next_word, end=' ')
+        if next_word in string.punctuation and len(output):
+            output.pop()
+        output.append(next_word)
+        output.append(' ')
 
         word = next_word
 
-    print()
+    print(''.join(output))
     print('='*20, "END OF GENERATED TEXT", '='*20)
