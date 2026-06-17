@@ -1,12 +1,25 @@
+import string
 import random
+import numpy as np
+import pandas as pd
+
+# python main.py > output.txt
+# sed -i -e 's/},/},\n/g' output.txt
 
 if __name__ == "__main__":
     data = list()
 
-    #with open("the_complete_works_of_william_shakespeare.txt", 'r') as raw_text:
-    with open("cleaned_moby_dick.txt", 'r') as raw_text:
-    #with open("test.txt", 'r') as raw_text:
-        data = raw_text.read().split()
+    #with open("the_complete_works_of_william_shakespeare.txt", 'r') as f:
+    with open("cleaned_moby_dick.txt", 'r') as f:
+    #with open("test.txt", 'r') as f:
+        raw_text = f.read()
+
+        # Surround all punctuation with spaces so it becomes its own word
+        for char in string.punctuation:
+            data = raw_text.split(char)
+            raw_text = f' {char} '.join(data)
+
+        data = raw_text.split()
 
     print("Reading data file: **DONE**")
 
@@ -16,10 +29,10 @@ if __name__ == "__main__":
     totals = dict()
 
     for i, word in enumerate(data):
-        # The last word of the data
+        # The last word of the data gets an EOF identifier
         if i >= len(data) - 1:
-            frequency_table[word] = {"EOF": 1}
-            totals[word] = 1
+            frequency_table[word]["EOF"] = 1
+            totals[word] += 1
             break
 
         # Ensures a dictionary exists for each word we see
@@ -43,12 +56,8 @@ if __name__ == "__main__":
     # ==================== Probabilities ========================
 
     for word, tallies in frequency_table.items():
-        try:
-            if tallies["EOF"] == 1:
-                continue
-        except Exception:
-            for next_word, count in tallies.items():
-                frequency_table[word][next_word] = count / totals[word]
+        for next_word, count in tallies.items():
+            frequency_table[word][next_word] = round(count / totals[word], 8)
 
     probabilities = frequency_table
 
@@ -71,14 +80,17 @@ if __name__ == "__main__":
         while val > running_total:
             next_word = list(probabilities[word])[i]
 
-            if next_word == "EOF":
-                word = data[0]
-                next_word = data[0]
-
             running_total += list(probabilities[word].values())[i]
             i += 1
 
-        print(next_word, end=' ')
+        # EOF identifier gets turned into a random word
+        if next_word == "EOF":
+            next_word = all_words[int(random.random() * len(all_words))]
+
+        if next_word in string.punctuation:
+            print('\b' + next_word, end=' ')
+        else:
+            print(next_word, end=' ')
 
         word = next_word
 
