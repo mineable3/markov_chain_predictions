@@ -41,7 +41,6 @@ if __name__ == "__main__":
             frequency_table[word] = dict()
             totals[word] = 0
 
-
         next_word = data[i+1]
 
         if next_word in frequency_table[word]:
@@ -73,14 +72,21 @@ if __name__ == "__main__":
     all_words = np.array(list(probabilities.keys()))
     word = all_words[int(rng.random() * all_words.size)]
 
-    for _ in range(200):
+    possible_next_words = dict()
+    next_word_probabilities = dict()
+
+    for _ in range(200000):
         val = rng.random()
         running_total = 0
         i = 0
-        possible_next_words = np.array(list(probabilities[word].keys()))
-        next_word_probabilities = np.array(list(probabilities[word].values()))
 
-        next_word = rng.choice(possible_next_words, p=next_word_probabilities)
+        # memoization for next word
+        if word not in possible_next_words:
+            possible_next_words[word] = np.array(list(probabilities[word]))
+        if word not in next_word_probabilities:
+            next_word_probabilities[word] = np.array(list(probabilities[word].values()))
+
+        next_word = rng.choice(possible_next_words[word], p=next_word_probabilities[word])
 
         # EOF identifier gets turned into a random word
         if next_word == "EOF":
