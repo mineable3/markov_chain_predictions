@@ -3,6 +3,7 @@ import random
 import numpy as np
 import matplotlib.pyplot as plt
 from heapq import nlargest
+import textwrap
 
 #rng = np.random.default_rng(3456)
 rng = np.random.default_rng()
@@ -10,10 +11,11 @@ rng = np.random.default_rng()
 # sed -i -e 's/},/},\n/g' output.txt
 
 if __name__ == "__main__":
+    training_text = "cleaned_moby_dick.txt"
     data = list()
 
     #with open("the_complete_works_of_william_shakespeare.txt", 'r') as f:
-    with open("cleaned_moby_dick.txt", 'r') as f:
+    with open(training_text, 'r') as f:
     #with open("test.txt", 'r') as f:
         raw_text = f.read()
 
@@ -23,6 +25,7 @@ if __name__ == "__main__":
 
         data = raw_text.split()
 
+    print("total words:", len(data))
     print("Reading data file: **DONE**")
 
     # ==================== Frequency table ========================
@@ -55,6 +58,11 @@ if __name__ == "__main__":
 
     print("Creating frequency table: **DONE**")
 
+    lists = sorted(frequency_table["the"].items(), key=lambda x: x[1]) # sorts by value
+    words, counts = zip(*lists)
+    plt.plot(counts)
+    plt.show()
+
     # ==================== Probabilities ========================
 
     for word, tallies in frequency_table.items():
@@ -86,7 +94,7 @@ if __name__ == "__main__":
     word = all_words[int(rng.random() * all_words.size)]
 
     # The number of words to generate
-    n = 100000
+    n = 0
 
     possible_next_words = dict()
     next_word_probabilities = dict()
@@ -112,10 +120,12 @@ if __name__ == "__main__":
             output.pop()
         output.append(next_word)
         output.append(' ')
-        print(next_word, end=' ')
+        #print(next_word, end=' ')
 
         word = next_word
 
-    print(''.join(output))
+    with open(f"out/{training_text}", 'w') as f:
+        f.write('\n'.join(textwrap.wrap(''.join(output), width=80)))
+
     print('='*20, "END OF GENERATED TEXT", '='*20)
 
