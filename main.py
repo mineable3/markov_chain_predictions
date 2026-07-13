@@ -1,7 +1,8 @@
 import string
 import random
 import numpy as np
-import pandas as pd
+import matplotlib.pyplot as plt
+from heapq import nlargest
 
 #rng = np.random.default_rng(3456)
 rng = np.random.default_rng()
@@ -61,6 +62,18 @@ if __name__ == "__main__":
             frequency_table[word][next_word] = count / totals[word]
 
     probabilities = frequency_table
+    print('='*50)
+    [print(x + ":" + str(probabilities["the"][x])) for x in nlargest(10, probabilities["the"], key=probabilities["the"].get)]
+    print('='*50)
+    [print(x + ":" + str(probabilities["of"][x])) for x in nlargest(10, probabilities["of"], key=probabilities["of"].get)]
+    print('='*50)
+    [print(x + ":" + str(probabilities["and"][x])) for x in nlargest(10, probabilities["and"], key=probabilities["and"].get)]
+    print('='*50)
+    [print(x + ":" + str(probabilities["to"][x])) for x in nlargest(10, probabilities["to"], key=probabilities["to"].get)]
+    print('='*50)
+    [print(x + ":" + str(probabilities["a"][x])) for x in nlargest(10, probabilities["a"], key=probabilities["a"].get)]
+    print('='*50)
+    [print(x + ":" + str(totals[x])) for x in nlargest(10, totals, key=totals.get)]
 
     print("Calculating probabilities: **DONE**")
 
@@ -72,10 +85,13 @@ if __name__ == "__main__":
     all_words = np.array(list(probabilities.keys()))
     word = all_words[int(rng.random() * all_words.size)]
 
+    # The number of words to generate
+    n = 100000
+
     possible_next_words = dict()
     next_word_probabilities = dict()
 
-    for _ in range(200000):
+    for _ in range(n):
         val = rng.random()
         running_total = 0
         i = 0
@@ -96,8 +112,10 @@ if __name__ == "__main__":
             output.pop()
         output.append(next_word)
         output.append(' ')
+        print(next_word, end=' ')
 
         word = next_word
 
     print(''.join(output))
     print('='*20, "END OF GENERATED TEXT", '='*20)
+
