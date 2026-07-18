@@ -94,7 +94,7 @@ if __name__ == "__main__":
     word = all_words[int(rng.random() * all_words.size)]
 
     # The number of words to generate
-    n = 0
+    n = 500
 
     possible_next_words = dict()
     next_word_probabilities = dict()
