@@ -1,22 +1,21 @@
 import string
 import random
 import numpy as np
-import matplotlib.pyplot as plt
-from heapq import nlargest
 import textwrap
 
-#rng = np.random.default_rng(3456)
 rng = np.random.default_rng()
-# python main.py > output.txt
-# sed -i -e 's/},/},\n/g' output.txt
 
 if __name__ == "__main__":
-    training_text = "cleaned_moby_dick.txt"
+
+    # The number of words to generate
+    NUM_OF_WORDS = 500
+
+    # The text to emulate the sound of
+    TRAINING_TEXT = "cleaned_moby_dick.txt" 
+
     data = list()
 
-    #with open("the_complete_works_of_william_shakespeare.txt", 'r') as f:
-    with open(training_text, 'r') as f:
-    #with open("test.txt", 'r') as f:
+    with open(TRAINING_TEXT, 'r') as f:
         raw_text = f.read()
 
         # Surround all punctuation with spaces so it becomes its own word
@@ -25,7 +24,6 @@ if __name__ == "__main__":
 
         data = raw_text.split()
 
-    print("total words:", len(data))
     print("Reading data file: **DONE**")
 
     # ==================== Frequency table ========================
@@ -58,11 +56,6 @@ if __name__ == "__main__":
 
     print("Creating frequency table: **DONE**")
 
-    lists = sorted(frequency_table["the"].items(), key=lambda x: x[1]) # sorts by value
-    words, counts = zip(*lists)
-    plt.plot(counts)
-    plt.show()
-
     # ==================== Probabilities ========================
 
     for word, tallies in frequency_table.items():
@@ -70,18 +63,6 @@ if __name__ == "__main__":
             frequency_table[word][next_word] = count / totals[word]
 
     probabilities = frequency_table
-    print('='*50)
-    [print(x + ":" + str(probabilities["the"][x])) for x in nlargest(10, probabilities["the"], key=probabilities["the"].get)]
-    print('='*50)
-    [print(x + ":" + str(probabilities["of"][x])) for x in nlargest(10, probabilities["of"], key=probabilities["of"].get)]
-    print('='*50)
-    [print(x + ":" + str(probabilities["and"][x])) for x in nlargest(10, probabilities["and"], key=probabilities["and"].get)]
-    print('='*50)
-    [print(x + ":" + str(probabilities["to"][x])) for x in nlargest(10, probabilities["to"], key=probabilities["to"].get)]
-    print('='*50)
-    [print(x + ":" + str(probabilities["a"][x])) for x in nlargest(10, probabilities["a"], key=probabilities["a"].get)]
-    print('='*50)
-    [print(x + ":" + str(totals[x])) for x in nlargest(10, totals, key=totals.get)]
 
     print("Calculating probabilities: **DONE**")
 
@@ -93,13 +74,10 @@ if __name__ == "__main__":
     all_words = np.array(list(probabilities.keys()))
     word = all_words[int(rng.random() * all_words.size)]
 
-    # The number of words to generate
-    n = 500
-
     possible_next_words = dict()
     next_word_probabilities = dict()
 
-    for _ in range(n):
+    for _ in range(NUM_OF_WORDS):
         val = rng.random()
         running_total = 0
         i = 0
@@ -124,8 +102,8 @@ if __name__ == "__main__":
 
         word = next_word
 
-    with open(f"out/{training_text}", 'w') as f:
-        f.write('\n'.join(textwrap.wrap(''.join(output), width=80)))
+    with open(f"out/{TRAINING_TEXT}", 'w') as f:
+        f.write('\n'.join(textwrap.wrap(''.join(output), width=80)) + '\n')
 
     print('='*20, "END OF GENERATED TEXT", '='*20)
 
